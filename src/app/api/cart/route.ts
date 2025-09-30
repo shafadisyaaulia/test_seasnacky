@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { HydratedDocument } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
-import CartModel from "@/lib/models/Cart";
+import CartModel, { type Cart } from "@/lib/models/Cart";
 import ProductModel from "@/lib/models/Product";
 import { getAuthUser } from "@/lib/session";
 
-async function recalcSubtotal(cart: Awaited<ReturnType<typeof CartModel.findOne>> | null) {
+type CartDocument = HydratedDocument<Cart>;
+
+async function recalcSubtotal(cart: CartDocument | null) {
   if (!cart) return 0;
   cart.subtotal = cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   await cart.save();
@@ -66,6 +69,14 @@ export async function POST(request: NextRequest) {
     { new: true, upsert: true, setDefaultsOnInsert: true },
   );
 
+  if (!cart) {
+    throw new Error("Gagal membuat keranjang pengguna.");
+  }
+
+  if (!Array.isArray(cart.items)) {
+    cart.items = [];
+  }
+
   const existingItem = cart.items.find((item) => String(item.product) === String(product._id));
   if (existingItem) {
     existingItem.quantity += qty;
@@ -106,7 +117,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ message: "Keranjang kosong." }, { status: 404 });
   }
 
-  cart.items = cart.items.filter((item) => String(item.product) !== productId);
+  cart.items = (cart.items ?? []).filter((item) => String(item.product) !== productId);
   await recalcSubtotal(cart);
 
   return NextResponse.json({ message: "Produk dihapus dari keranjang." });
