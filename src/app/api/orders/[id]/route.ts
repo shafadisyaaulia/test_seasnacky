@@ -1,16 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Types } from "mongoose";
+// import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
-import OrderModel from "@/lib/models/Order";
+import OrderModel, { Order } from "@/lib/models/Order";
 import ProductModel from "@/lib/models/Product";
 import { getAuthUser } from "@/lib/session";
 import { updateOrderStatusSchema } from "@/lib/validators";
 
+import { FilterQuery, Types } from "mongoose";
 function orderQuery(identifier: string) {
-  const candidates = [{ code: identifier }];
+  // Tentukan tipe array sebagai FilterQuery<Order>
+  const candidates: FilterQuery<Order>[] = [{ code: identifier }];
+
   if (Types.ObjectId.isValid(identifier)) {
-    candidates.unshift({ _id: identifier });
+    candidates.unshift({ _id: identifier }); // ✅ type aman
   }
+
   return OrderModel.findOne({ $or: candidates });
 }
 

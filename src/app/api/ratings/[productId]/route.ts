@@ -1,8 +1,11 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { Types } from "mongoose";
+// import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
-import ProductModel from "@/lib/models/Product";
+// import ProductModel from "@/lib/models/Product";
 import ReviewModel from "@/lib/models/Review";
+
+import { Types, FilterQuery } from "mongoose";
+import ProductModel, { type Product } from "@/lib/models/Product";
 
 export async function GET(
   _request: NextRequest,
@@ -11,7 +14,8 @@ export async function GET(
   const { productId } = await context.params;
   await connectToDatabase();
 
-  const candidates = [{ slug: productId }];
+  // Gunakan FilterQuery<Product> agar _id dan slug valid
+  const candidates: FilterQuery<Product>[] = [{ slug: productId }];
   if (Types.ObjectId.isValid(productId)) {
     candidates.unshift({ _id: productId });
   }
@@ -34,10 +38,11 @@ export async function GET(
 
   const aggregate = reviewAggregate[0];
 
-  
   return NextResponse.json({
     productId: product._id,
-    averageRating: aggregate ? Number(aggregate.averageRating.toFixed(2)) : product.averageRating,
+    averageRating: aggregate
+      ? Number(aggregate.averageRating.toFixed(2))
+      : product.averageRating,
     reviewCount: aggregate ? aggregate.reviewCount : product.reviewCount,
   });
 }

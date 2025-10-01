@@ -73,9 +73,10 @@ export async function POST(request: NextRequest) {
     throw new Error("Gagal membuat keranjang pengguna.");
   }
 
-  if (!Array.isArray(cart.items)) {
-    cart.items = [];
-  }
+  // if (!Array.isArray(cart.items)) {
+  //   cart.items = [];
+  // }
+  cart.items.splice(0); // tetap DocumentArray
 
   const existingItem = cart.items.find((item) => String(item.product) === String(product._id));
   if (existingItem) {
@@ -117,8 +118,14 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ message: "Keranjang kosong." }, { status: 404 });
   }
 
-  cart.items = (cart.items ?? []).filter((item) => String(item.product) !== productId);
-  await recalcSubtotal(cart);
+  if (cart.items) {
+  for (let i = cart.items.length - 1; i >= 0; i--) {
+    if (String(cart.items[i].product) === productId) {
+      cart.items.splice(i, 1); // hapus 1 item di index i
+    }
+  }
+}
+await recalcSubtotal(cart);
 
   return NextResponse.json({ message: "Produk dihapus dari keranjang." });
 }

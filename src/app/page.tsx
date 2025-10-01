@@ -116,12 +116,11 @@ export default async function Home() {
   ];
 
   const testimonials = reviews.map((review) => ({
-    name:
-      typeof review.user === "object" && review.user?.name
-        ? review.user.name
-        : "Pelanggan SeaSnacky",
+    name: (review.user as any)?.name ?? "Pelanggan SeaSnacky",
     quote: truncate(review.comment ?? "", 180),
   }));
+
+
 
   const heroProduct = products[0];
 

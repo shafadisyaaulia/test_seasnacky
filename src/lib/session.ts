@@ -36,13 +36,33 @@ export function clearSession() {
   return response;
 }
 
-export function getSessionCookie() {
-  return cookies().get(COOKIE_NAME)?.value ?? null;
+// ❌ sebelumnya sinkron
+// export function getSessionCookie() {
+//   return cookies().get(COOKIE_NAME)?.value ?? null;
+// }
+
+// ✅ versi async
+export async function getSessionCookie() {
+  const cookieStore = cookies();
+  return (await cookieStore).get(COOKIE_NAME)?.value ?? null;
 }
 
+// ❌ sebelumnya memanggil getSessionCookie() sinkron
+// export async function getAuthUser() {
+//   const token = getSessionCookie();
+//   if (!token) return null;
+//   try {
+//     return await verifyAuthToken(token);
+//   } catch {
+//     return null;
+//   }
+// }
+
+// ✅ versi fix
 export async function getAuthUser() {
-  const token = getSessionCookie();
+  const token = await getSessionCookie();
   if (!token) return null;
+
   try {
     return await verifyAuthToken(token);
   } catch {

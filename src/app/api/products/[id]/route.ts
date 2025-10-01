@@ -1,17 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Types } from "mongoose";
+// import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
-import ProductModel from "@/lib/models/Product";
+import ProductModel, { Product } from "@/lib/models/Product";
 import ReviewModel from "@/lib/models/Review";
 import { upsertProductSchema } from "@/lib/validators";
 import { requireAuth } from "@/lib/guards";
 import { slugify } from "@/lib/utils";
 
+import { Types, FilterQuery } from "mongoose";
+
 function productQuery(identifier: string) {
-  const candidates = [{ slug: identifier }];
+  // Tentukan tipe array sebagai FilterQuery<Product>
+  const candidates: FilterQuery<Product>[] = [{ slug: identifier }];
+
   if (Types.ObjectId.isValid(identifier)) {
-    candidates.unshift({ _id: identifier });
+    candidates.unshift({ _id: identifier }); // ✅ sekarang type aman
   }
+
   return ProductModel.findOne({ $or: candidates });
 }
 
